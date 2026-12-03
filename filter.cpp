@@ -5,41 +5,37 @@ using namespace std;
 
 typedef Eigen::Vector3d  RealPoint;
 
-std::vector< RealPoint >
-filterNaive( const std::vector< RealPoint >& pts, int delta, float epsi)
-{
-  std::vector< RealPoint > output;
-  int size = pts.size();
-  int i = 0;
-  for ( auto& p : pts ) {
-    glm::vec3 sum = {0.0, 0.0, 0.0};
-    int nbPtsInvolved = 0;
-    // we take delta points before and delta points after
-    for(int j =1; j <= delta; j++){
-      if (i+j < size) { // is in tab
-        sum = {sum[0] + pts[i+j][0], sum[1] + pts[i+j][1], sum[2] + pts[i+j][2]};
-        nbPtsInvolved++;
-      } 
-      if (i-j >= 0){ // is in tab
-        nbPtsInvolved++;
-        sum = {sum[0] + pts[i-j][0], sum[1] + pts[i-j][1], sum[2] + pts[i-j][2]};
-      }
-    }
-    // middle point
-    sum = {sum[0]/nbPtsInvolved, sum[1]/nbPtsInvolved, sum[2]/nbPtsInvolved};
-    // distance between this middle point and p
-    float dist = sqrt((sum[0]-p[0])*(sum[0]-p[0]) + (sum[1]-p[1])*(sum[1]-p[1]) + (sum[2]-p[2])*(sum[2]-p[2]));
-    if (dist <= epsi){
-      output.push_back(p);
-    }
-    i++;
-  }
-  return output;
-}
+// *** TOOLS ***
 
 float distance(RealPoint pt1, RealPoint pt2){
   return sqrt((pt2[0]-pt1[0])*(pt2[0]-pt1[0]) + (pt2[1]-pt1[1])*(pt2[1]-pt1[1]) + (pt2[2]-pt1[2])*(pt2[2]-pt1[2]));
 }
+
+std::vector<RealPoint> 
+gatherData(const std::vector< line >& lines){
+  std::vector<RealPoint> output;
+  int size = lines.size();
+  for(int i = 0; i < size; i++){
+    for ( auto& p : lines[i].points ) {
+      output.push_back(p);
+    }
+  }
+  return output;
+}
+
+std::vector<RealPoint> 
+gatherData(const std::vector< cluster >& clusters){
+  std::vector<RealPoint> output;
+  int size = clusters.size();
+  for(int i = 0; i < size; i++){
+    for ( auto& p : clusters[i].points ) {
+      output.push_back(p);
+    }
+  }
+  return output;
+}
+
+// *** SPLIT DATA ***
 
 std::vector <line>
 cutInLine( const std::vector< RealPoint >& pts, float delta)
@@ -144,6 +140,40 @@ kmeanCluster(const std::vector< RealPoint >& pts, int k, int beta){
   return output;
 }
 
+// *** FILTER ***
+
+std::vector< RealPoint >
+filterNaive( const std::vector< RealPoint >& pts, int delta, float epsi)
+{
+  std::vector< RealPoint > output;
+  int size = pts.size();
+  int i = 0;
+  for ( auto& p : pts ) {
+    glm::vec3 sum = {0.0, 0.0, 0.0};
+    int nbPtsInvolved = 0;
+    // we take delta points before and delta points after
+    for(int j =1; j <= delta; j++){
+      if (i+j < size) { // is in tab
+        sum = {sum[0] + pts[i+j][0], sum[1] + pts[i+j][1], sum[2] + pts[i+j][2]};
+        nbPtsInvolved++;
+      } 
+      if (i-j >= 0){ // is in tab
+        nbPtsInvolved++;
+        sum = {sum[0] + pts[i-j][0], sum[1] + pts[i-j][1], sum[2] + pts[i-j][2]};
+      }
+    }
+    // middle point
+    sum = {sum[0]/nbPtsInvolved, sum[1]/nbPtsInvolved, sum[2]/nbPtsInvolved};
+    // distance between this middle point and p
+    float dist = sqrt((sum[0]-p[0])*(sum[0]-p[0]) + (sum[1]-p[1])*(sum[1]-p[1]) + (sum[2]-p[2])*(sum[2]-p[2]));
+    if (dist <= epsi){
+      output.push_back(p);
+    }
+    i++;
+  }
+  return output;
+}
+
 std::vector<cluster> 
 kmeanFilter(const std::vector< RealPoint >& pts, int k, int beta, float delta){
   std::vector<cluster> output = kmeanCluster(pts, k, beta);
@@ -161,4 +191,16 @@ kmeanFilter(const std::vector< RealPoint >& pts, int k, int beta, float delta){
   return output;
 }
 
-// todo : parallélister là ou on faire des trucs séparément par cluster
+std::vector<line> 
+lineFilter(const std::vector< RealPoint >& pts, float delta, float epsi){
+  std::vector<line> output;
+  std::vector<line> lines = cutInLine(pts, delta);
+  int size = lines.size();
+  for(int j = 0; j < size; j++){
+    int nbPoints = lines[j].size;
+    if(nbPoints >= epsi){
+      output.push_back(lines[j]);
+    }
+  }
+  return output;
+}

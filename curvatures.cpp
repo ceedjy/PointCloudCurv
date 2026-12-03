@@ -472,7 +472,7 @@ void doGenerateTorus()
 
 void doGenerateFromFile()
 {
-  int choice = 0;
+  int choice = 4;
   ptCloudH  = nullptr;
   ptCloudG  = nullptr;
   ptCloudK1 = nullptr;
@@ -506,7 +506,7 @@ void doGenerateFromFile()
                                 ? polyscope::PointRenderMode::Quad
                                 : polyscope::PointRenderMode::Sphere );
     }
-  } else if (choice == 3){
+  } else if (choice == 3){ // Cluster filter
     std::vector <cluster> clusters = kmeanFilter(points, 400, 15, 2.0f);
     for (int j = 0; j < clusters.size(); j++){
       ptCloud = polyscope::registerPointCloud("point cloud " + std::to_string(j), clusters[j].points);
@@ -515,6 +515,14 @@ void doGenerateFromFile()
                                 ? polyscope::PointRenderMode::Quad
                                 : polyscope::PointRenderMode::Sphere );
     }
+  } else if (choice == 4){ // Line filter
+    std::vector <line> lines = lineFilter(points, 4, 40);
+    std::vector<RealPoint> newPoints = gatherData(lines);
+    ptCloud = polyscope::registerPointCloud("point cloud", newPoints);
+    ptCloud->setPointRadius( radius_R / 100.0, false );
+    ptCloud->setPointRenderMode( FastRenderMode
+                                  ? polyscope::PointRenderMode::Quad
+                                  : polyscope::PointRenderMode::Sphere );
   } else {
     ptCloud = polyscope::registerPointCloud("point cloud", points);
     ptCloud->setPointRadius( radius_R / 100.0, false );
