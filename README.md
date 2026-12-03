@@ -19,12 +19,12 @@ This is a summary of what I read or what I plan to read.
 | [Advancing Front Surface Reconstruction](https://doc.cgal.org/latest/Advancing_front_surface_reconstruction/index.html) | Tran Kai Frank Da, David Cohen-Steiner |  |  | X |
 | [Algebraic Point Set Surface](https://dl.acm.org/doi/pdf/10.1145/1276377.1276406) | Gael Guennebaud, Markus Gross |  |  | X |
 | [3D Alpha Shape](https://doc.cgal.org/latest/Alpha_shapes_3/index.html) | Tran Kai Frank Da, Sébastien Loriot, Mariette Yvinec |  |  | X |
-| [Cocone](https://dl.acm.org/doi/pdf/10.1145/378583.378682) | Tamal K. Dey, Joachim Giesen | X |  |  |
+| [Cocone](https://dl.acm.org/doi/pdf/10.1145/378583.378682) | Tamal K. Dey, Joachim Giesen |  | X |  |
 | [Dual Contouring](https://dl.acm.org/doi/pdf/10.1145/566570.566586) | Tao Ju, Frank Losasso, Scott Schaefer, Joe Warren |  |  | X |
 | [Efficient Surface Normal Estimation for LiDAR Point Clouds](https://media.eventhosts.cc/Conferences/ECCV2026/pdfs/12046.pdf) | Kohei Matsuzaki, Keisuke Nonaka |  |  | X |
 | [Estimating Discrete Total Curvature with Per Triangle Normal Variation](https://cranehechen.com/files/total_curvature_paper_small.pdf) | Crane He Chen | X |  |  |
 | [High-quality Point Cloud Oriented Normal Estimation via Hybrid Angular and Euclidean Distance Encoding](https://openaccess.thecvf.com/content/CVPR2025/papers/Li_High-quality_Point_Cloud_Oriented_Normal_Estimation_via_Hybrid_Angular_and_CVPR_2025_paper.pdf) | Yuanqi Li & al. | X |  |  |
-| [LiDAR Aquisition (fr)](https://hal.univ-lyon2.fr/GDR_MACS/tel-03215906v1) | Quentin Pentek |  | X |  |
+| [LiDAR Aquisition (fr)](https://hal.univ-lyon2.fr/GDR_MACS/tel-03215906v1) | Quentin Pentek |  |  | X |
 | [Marching Cube](https://dl.acm.org/doi/pdf/10.1145/37402.37422) | William E. Lorensen, Harvey E. Cline |  |  | X |
 | [Point Cloud Normal Estimation via Representation Learning on Height Maps](https://dl.acm.org/doi/pdf/10.1145/3696409.3700185) | Yang Yi & al. | X |  |  |
 | [Poisson Reconstruction](https://www.cse.iitb.ac.in/~cs749/spr2016/handouts/kazhdan_poisson.pdf) | Michael Kazhdan, Matthew Bolitho, Hugues Hoppe |  |  | X |
@@ -59,7 +59,7 @@ The goal of this first filter is to erase isolated outliers.
 This version is not robust enough to give it serious consideration. 
 
 ### Split data in lines :
-To separate data as effectively as possible, I split data in LiDAR lines. This function read all data points in the order they appear in the tab. For each read point, I calculate the distance between this point and the next one. If a distance between 2 point is greater than the mean distance for this line multiply by delta, then this means we changed line. The line previously read is stocked as a line, and we continue until the end of all points.
+To separate data as effectively as possible, I split data in LiDAR lines. This function read all data points in the order they appear in the tab. For each read point, I calculate the distance between this point and the next one. If a distance between 2 point is greater than the mean distance for this line multiply by a *tolerance level*, then this means we changed line. The line previously read is stocked as a line, and we continue until the end of all points.
 Then, to display all line, we create multiple point cloud we are displaying in space. Each point cloud have its own color.  
 The goal is to separate line to facilitate futur computations.  
 
@@ -67,14 +67,14 @@ The goal is to separate line to facilitate futur computations.
 
 |![before](images/readme/cutLinesBefore.png) | ![after1](images/readme/cutLines7-all.png) | ![after2](images/readme/cutLines4-2_1.png) | ![after3](images/readme/cutLines4-2_2.png) | ![after4](images/readme/cutLines4-5.png) |
 | ---- | ---- | ---- | ---- | ---- |
-| Before (no changes) | After : delta = 7, 4489 lines found, focus on all datas (each color is a line) | After : delta = 4, 7010 lines found, focus on 2 lines | After : delta = 4, 7010 lines found, focus on 2 lines | After : delta = 4, 7010 lines found, focus on the first 5 lines (we can see really small lines in pink, blue and yellow) | 
+| Before (no changes) | After : tolerance level = 7, 4489 lines found, focus on all datas (each color is a line) | After : tolerance level = 4, 7010 lines found, focus on 2 lines | After : tolerance level = 4, 7010 lines found, focus on 2 lines | After : tolerance level = 4, 7010 lines found, focus on the first 5 lines (we can see really small lines in pink, blue and yellow) | 
 
 <u>**Pros :**</u>
 - Lines are well cut
 - Quite fast
 
 <u>**Cons :**</u>
-- Can create really small lines, depending of the choosen delta (see fifth image)
+- Can create really small lines, depending of the choosen tolerance level (see fifth image)
 - Can be hard to display with all lines as point cloud 
 
 <u>**Conclusion :**</u>  
@@ -89,7 +89,7 @@ The goal is to separate data into clusters to facilitate futur computations (par
 
 |![before](images/readme/cutClusterBefore.png) | ![after1](images/readme/cutCluster100-15.png) | ![after2](images/readme/cutCluster400-15.png) | 
 | ---- | ---- | ---- | 
-| Before (no changes) | After : k = 100, beta = 15 (each color is a cluster) | After : k = 400, beta = 15 (each color is a cluster) |
+| Before (no changes) | After : number of cluster = 100, number of kmean = 15 (each color is a cluster) | After : number of cluster = 400, number of kmean = 15 (each color is a cluster) |
 
 <u>**Pros :**</u>
 - Clusters are well cut
@@ -110,7 +110,7 @@ The goal is to erase isolated outliers.
 
 |![before](images/readme/clusterFilterBefore.png) | ![after1](images/readme/clusterFilter300-15-2.png) | ![after2](images/readme/clusterFilter300-15-18.png) | ![after3](images/readme/clusterFilter300-15-18-2.png) | ![after4](images/readme/clusterFilter400-15-2.png) | ![after5](images/readme/clusterFilter400-15-2-2.png) | 
 | ---- | ---- | ---- | ---- | ---- | ---- | 
-| Before (no changes) | After : k = 300, beta = 15, delta = 2.0 | After : k = 300, beta = 15, delta = 1.8, focus on all data (we can see it erase non-outliers point, wich create a "bubble" effet around barycenters) | After : k = 300, beta = 15, delta = 1.8 | After : k = 400, beta = 15, delta = 2.0, focus on all data | After : k = 300, beta = 15, delta = 1.8 |
+| Before (no changes) | After : number of cluster = 300, number of kmean = 15, tolerated distance = 2.0 | After : number of cluster = 300, number of kmean = 15, tolerated distance = 1.8, focus on all data (we can see it erase non-outliers point, wich create a "bubble" effet around barycenters) | After : number of cluster = 300, number of kmean = 15, tolerated distance = 1.8 | After : number of cluster = 400, number of kmean = 15, tolerated distance = 2.0, focus on all data | After : number of cluster = 300, number of kmean = 15, tolerated distance = 1.8 |
 
 <u>**Pros :**</u>
 - Erase isolated outliers
@@ -119,6 +119,27 @@ The goal is to erase isolated outliers.
 
 <u>**Cons :**</u>
 - Can erase non-outliers points (see third image with the "bubble" effect)
+- Need to choose settings wisely 
+
+<u>**Conclusion :**</u>  
+This filter is working and is interesting. Can be even faster if parallelized. Still not perfect tho.
+
+### Line Filter :
+This filter use de splitting of data in lines. Then, for each lines, if they don't contains enought points, they are considered as outliers and they are erased. The minimum number fo point is decided by the user.  
+The goal is to erase group of outliers. 
+
+<u>**Results :**</u>  
+
+|![before](images/readme/lineFilterBefore.png) | ![after1](images/readme/lineFilter4-5.png) | ![after2](images/readme/lineFilter4-15.png) | ![after3](images/readme/lineFilter4-40.png) | 
+| ---- | ---- | ---- | ---- | 
+| Before (no changes) | After : tolerance level = 4, min number points = 5 | After : tolerance level = 4, min number points = 15 | After : tolerance level = 4, min number points = 40 |
+
+<u>**Pros :**</u>
+- Erase group of outliers 
+- Can be parallelized to be faster
+
+<u>**Cons :**</u>
+- Can erase non-outliers points
 - Need to choose settings wisely 
 
 <u>**Conclusion :**</u>  

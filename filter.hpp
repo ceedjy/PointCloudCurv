@@ -31,7 +31,7 @@ std::vector<cluster> kmeanCluster(const std::vector< RealPoint >& pts, int k, in
 // *** FILTER ***
 // Naively filter point | pts : all data points | delta : number of point taken into account before and after the viewed point | espi : tolerated distance 
 std::vector< RealPoint > filterNaive( const std::vector< RealPoint >& pts, int delta, float epsi);
-// Use kmean to filter outliers from point set | k : number of cluster | beta : nomber of times we do kmean to create clusters | delta : tolerated distance 
+// Use kmean to filter outliers from point set | k : number of cluster | beta : number of times we do kmean to create clusters | delta : tolerated distance 
 std::vector<cluster> kmeanFilter(const std::vector< RealPoint >& pts, int k, int beta, float delta);
 // Cut data in lines and erase all too small lines | pts : all data points | delta : tolerance level | epsi : minimum number of point per line
 std::vector<line> lineFilter(const std::vector< RealPoint >& pts, float delta, float epsi);
